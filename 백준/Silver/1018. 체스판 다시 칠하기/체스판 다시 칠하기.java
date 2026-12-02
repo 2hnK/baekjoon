@@ -19,10 +19,7 @@ public class Main {
         for (int i = 0; i < N; i++) {
             String line = br.readLine();
             for (int j = 0; j < M; j++) {
-                if (line.charAt(j) == 'B')
-                    map[i][j] = 1;
-                else
-                    map[i][j] = 0;
+                map[i][j] = line.charAt(j) == 'B' ? 1 : 0;
             }
         }
 
@@ -38,24 +35,24 @@ public class Main {
         System.out.println(res);
     }
 
-    static int search(int r, int c, int start) throws Exception {
-        int res = 0;
+    static int search(int r, int c, int start) {
+        int repaintCount = 0;
         for (int i = r; i < r + 8; i++) {
             for (int j = c; j < c + 8; j++) {
                 int color = map[i][j];
                 if ((i + j) % 2 == 0) {
                     if (color != start) {
-                        res++;
+                        repaintCount++;
                     }
                 } else {
                     if (color != (start + 1) % 2) {
-                        res++;
+                        repaintCount++;
                     }
                 }
             }
         }
 
-        return res;
+        return repaintCount;
     }
 
 }
