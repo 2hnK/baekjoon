@@ -7,76 +7,69 @@ import java.util.StringTokenizer;
 
 public class Main {
 
-    static int N, M, S, E;
-    static int[] dist;
-    static ArrayList<ArrayList<Node>> adjList;
-
     public static void main(String[] args) throws Exception {
         BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
+        StringTokenizer st;
+        int N = Integer.parseInt(br.readLine()); // 도시의 개수
+        int M = Integer.parseInt(br.readLine()); // 버스의 개수
 
-        N = Integer.parseInt(br.readLine()); // 도시의 개수
-        M = Integer.parseInt(br.readLine()); // 버스의 개수
-
-        adjList = new ArrayList<>();
-        for (int i = 0; i <= N; i++) {
-            adjList.add(new ArrayList<>());
+        ArrayList<Edge>[] adj = new ArrayList[N + 1];
+        for (int i = 0; i < N + 1; i++) {
+            adj[i] = new ArrayList<Edge>();
         }
 
         for (int i = 0; i < M; i++) {
-            StringTokenizer st = new StringTokenizer(br.readLine());
-            int u = Integer.parseInt(st.nextToken());
-            int v = Integer.parseInt(st.nextToken());
-            int w = Integer.parseInt(st.nextToken());
-
-            adjList.get(u).add(new Node(v, w));
+            st = new StringTokenizer(br.readLine());
+            int from = Integer.parseInt(st.nextToken());
+            int to = Integer.parseInt(st.nextToken());
+            int weight = Integer.parseInt(st.nextToken());
+            adj[from].add(new Edge(to, weight));
         }
 
-        StringTokenizer st = new StringTokenizer(br.readLine());
-        S = Integer.parseInt(st.nextToken()); // 출발 도시
-        E = Integer.parseInt(st.nextToken()); // 도착 도시
+        st = new StringTokenizer(br.readLine());
+        int from = Integer.parseInt(st.nextToken());
+        int to = Integer.parseInt(st.nextToken());
 
-        dist = new int[N + 1];
+        boolean[] visited = new boolean[N + 1];
+
+        int[] dist = new int[N + 1];
         Arrays.fill(dist, Integer.MAX_VALUE);
-        dijkstra(S);
-        System.out.println(dist[E]);
-    }
+        dist[from] = 0;
 
-    private static void dijkstra(int start) {
-        PriorityQueue<Node> pq = new PriorityQueue<>();
-
-        pq.add(new Node(start, 0));
-        dist[start] = 0;
+        PriorityQueue<Edge> pq = new PriorityQueue<>(
+                (a, b) -> Integer.compare(a.weight, b.weight));
+        pq.add(new Edge(from, 0));
 
         while (!pq.isEmpty()) {
-            Node cur = pq.poll();
-            int idx = cur.idx;
-            int weight = cur.weight;
+            Edge cur = pq.poll();
 
-            if (dist[idx] < weight)
+            if (visited[cur.to])
                 continue;
 
-            for (Node next : adjList.get(idx)) {
-                int nextIdx = next.idx;
-                int nextWeight = next.weight + weight;
-                if (nextWeight < dist[nextIdx]) {
-                    dist[nextIdx] = nextWeight;
-                    pq.offer(new Node(nextIdx, nextWeight));
+            visited[cur.to] = true;
+
+            for (Edge e : adj[cur.to]) {
+                if (visited[e.to])
+                    continue;
+
+                int nextCost = cur.weight + e.weight;
+                if (nextCost < dist[e.to]) {
+                    dist[e.to] = nextCost;
+                    pq.add(new Edge(e.to, nextCost));
                 }
             }
         }
+
+        System.out.println(dist[to]);
     }
 
-    static class Node implements Comparable<Node> {
-        int idx, weight;
+    static class Edge {
+        int to;
+        int weight;
 
-        public Node(int idx, int weight) {
-            this.idx = idx;
+        Edge(int to, int weight) {
+            this.to = to;
             this.weight = weight;
-        }
-
-        @Override
-        public int compareTo(Node o) {
-            return Integer.compare(this.weight, o.weight);
         }
     }
 
