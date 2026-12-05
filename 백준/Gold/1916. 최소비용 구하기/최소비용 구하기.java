@@ -30,8 +30,6 @@ public class Main {
         int from = Integer.parseInt(st.nextToken());
         int to = Integer.parseInt(st.nextToken());
 
-        boolean[] visited = new boolean[N + 1];
-
         int[] dist = new int[N + 1];
         Arrays.fill(dist, Integer.MAX_VALUE);
         dist[from] = 0;
@@ -43,16 +41,12 @@ public class Main {
         while (!pq.isEmpty()) {
             Edge cur = pq.poll();
 
-            if (visited[cur.to])
+            if (cur.weight > dist[cur.to])
                 continue;
 
-            visited[cur.to] = true;
-
             for (Edge e : adj[cur.to]) {
-                if (visited[e.to])
-                    continue;
-
                 int nextCost = cur.weight + e.weight;
+
                 if (nextCost < dist[e.to]) {
                     dist[e.to] = nextCost;
                     pq.add(new Edge(e.to, nextCost));
