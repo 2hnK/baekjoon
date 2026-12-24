@@ -7,64 +7,81 @@ import java.util.StringTokenizer;
 
 public class Main {
 
+    public static int START, END;
+    public static ArrayList<Edge>[] edges;
+    public static int[] dist;
+
     public static void main(String[] args) throws Exception {
         BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
-        StringTokenizer st;
-        int N = Integer.parseInt(br.readLine()); // 도시의 개수
-        int M = Integer.parseInt(br.readLine()); // 버스의 개수
 
-        ArrayList<Edge>[] adj = new ArrayList[N + 1];
-        for (int i = 0; i < N + 1; i++) {
-            adj[i] = new ArrayList<Edge>();
+        int N = Integer.parseInt(br.readLine()); // 도시 개수 (1 ~ 1,000)
+        int M = Integer.parseInt(br.readLine()); // 버스 개수 (1 ~ 100,000)
+
+        edges = new ArrayList[N + 1];
+        for (int i = 1; i <= N; i++) {
+            edges[i] = new ArrayList<Edge>();
         }
-
         for (int i = 0; i < M; i++) {
-            st = new StringTokenizer(br.readLine());
+            StringTokenizer st = new StringTokenizer(br.readLine()); // 출발 도착 비용
             int from = Integer.parseInt(st.nextToken());
             int to = Integer.parseInt(st.nextToken());
             int weight = Integer.parseInt(st.nextToken());
-            adj[from].add(new Edge(to, weight));
+            edges[from].add(new Edge(to, weight));
         }
 
-        st = new StringTokenizer(br.readLine());
-        int from = Integer.parseInt(st.nextToken());
-        int to = Integer.parseInt(st.nextToken());
+        StringTokenizer st = new StringTokenizer(br.readLine());
+        START = Integer.parseInt(st.nextToken());
+        END = Integer.parseInt(st.nextToken());
 
-        int[] dist = new int[N + 1];
+        dist = new int[N + 1];
         Arrays.fill(dist, Integer.MAX_VALUE);
-        dist[from] = 0;
 
-        PriorityQueue<Edge> pq = new PriorityQueue<>(
-                (a, b) -> Integer.compare(a.weight, b.weight));
-        pq.add(new Edge(from, 0));
-
-        while (!pq.isEmpty()) {
-            Edge cur = pq.poll();
-
-            if (cur.weight > dist[cur.to])
-                continue;
-
-            for (Edge e : adj[cur.to]) {
-                int nextCost = cur.weight + e.weight;
-
-                if (nextCost < dist[e.to]) {
-                    dist[e.to] = nextCost;
-                    pq.add(new Edge(e.to, nextCost));
-                }
-            }
-        }
-
-        System.out.println(dist[to]);
+        search();
+        System.out.println(dist[END]);
     }
 
-    static class Edge {
-        int to;
-        int weight;
+    public static void search() {
+        PriorityQueue<Node> pq = new PriorityQueue<>();
 
-        Edge(int to, int weight) {
-            this.to = to;
-            this.weight = weight;
+        pq.add(new Node(START, 0));
+
+        while (!pq.isEmpty()) {
+            Node cur = pq.poll();
+            if (cur.cost > dist[cur.vertex])
+                continue;
+
+            for (Edge e : edges[cur.vertex]) {
+                int nextCost = cur.cost + e.weight;
+                if (dist[e.to] <= nextCost)
+                    continue;
+
+                dist[e.to] = nextCost;
+                pq.add(new Node(e.to, nextCost));
+            }
         }
+    }
+}
+
+class Edge {
+    int to, weight;
+
+    public Edge(int to, int weight) {
+        this.to = to;
+        this.weight = weight;
+    }
+}
+
+class Node implements Comparable<Node> {
+    int vertex, cost;
+
+    public Node(int vertex, int cost) {
+        this.vertex = vertex;
+        this.cost = cost;
+    }
+
+    @Override
+    public int compareTo(Node o) {
+        return Integer.compare(this.cost, o.cost);
     }
 
 }
